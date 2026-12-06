@@ -33,7 +33,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          changed=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          # リネームで iac/ から移動した場合も検知できるよう previous_filename も含める
+          changed=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
           if ! grep -q '^iac/' <<<"$changed"; then
             echo "iac/ の変更なし。Terraform Cloud の結果を待たずに pass します。"
             exit 0
