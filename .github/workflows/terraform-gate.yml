@@ -1,0 +1,62 @@
+name: Terraform Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  terraform-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: read
+    steps:
+      # ルールセットの必須チェックはパス条件を付けられないため、
+      # このジョブを必須チェックにして iac/ 変更の有無で判定を切り替える。
+      # iac/ 変更なし: 即 pass (Dependabot PR 等が Terraform Cloud の
+      #   ステータス未報告で止まらないようにする)
+      # iac/ 変更あり: Terraform Cloud の speculative plan の
+      #   ステータスが返るまで待ち、その成否で判定する
+      - name: iac/ 変更時のみ Terraform Cloud の結果を待つ
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          changed=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          if ! grep -q '^iac/' <<<"$changed"; then
+            echo "iac/ の変更なし。Terraform Cloud の結果を待たずに pass します。"
+            exit 0
+          fi
+
+          echo "iac/ の変更あり。Terraform Cloud のステータスを待ちます。"
+          deadline=$(( $(date +%s) + 25 * 60 ))
+          while :; do
+            state=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/status" \
+              --jq '[.statuses[] | select(.context | startswith("Terraform Cloud/"))][0].state // "missing"')
+            echo "Terraform Cloud status: $state"
+            case "$state" in
+              success)
+                exit 0
+                ;;
+              failure|error)
+                echo "::error::Terraform Cloud の speculative plan が失敗しました。"
+                exit 1
+                ;;
+            esac
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::Terraform Cloud のステータスが 25 分以内に返りませんでした。Terraform Cloud 側で run の状態を確認し、このジョブを再実行してください。"
+              exit 1
+            fi
+            sleep 30
+          done
