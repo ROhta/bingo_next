@@ -6,13 +6,9 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
 
-defaults:
-  run:
-    shell: bash
-    working-directory: "application"
+permissions: {}
 
-# main への push (Chromatic ベースライン) は並列キャンセルしない。
-# PR の push 連投時のみ古いランをキャンセルする。
+# main への push はベースラインになるためキャンセルしない
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -24,12 +20,8 @@ jobs:
     timeout-minutes: 3
     permissions:
       contents: read
-    # dependabot PR でもジョブは実行し、chromaui/action の skip: "dependabot**" で
-    # ビルドはスキップしつつ Run Chromatic / UI Review / UI Tests を pass として投稿する。
-    # ジョブ自体を除外すると必須チェックが未報告のままになり auto-merge がブロックされるため。
-    if: |
-      github.event_name == 'push' ||
-      github.event.pull_request.draft == false
+    # Dependabot PR はジョブごと除外せず action の skip を使う。必須チェックが未報告だとマージできないため
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

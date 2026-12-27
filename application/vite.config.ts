@@ -1,7 +1,6 @@
-import {fmt, lint} from "@rohta/toolchain-config/vite"
+import {fmt, lint, staged} from "@rohta/toolchain-config/vite"
 import {defineConfig, type UserConfig} from "vite-plus"
 
-// lint / fmt / staged の設定を集約する。アプリのビルドは next build、テスト設定は vitest.config.ts が担う。
 // Storybook はこのファイルを自動で読み込むため、テスト用プラグイン（storybookTest）をここへ置かないこと。
 const config: UserConfig = defineConfig({
 	lint: {
@@ -15,7 +14,6 @@ const config: UserConfig = defineConfig({
 		ignorePatterns: [...lint.ignorePatterns, "src/components/ui/**", ".next/**", "storybook-static/**", "coverage/**", "next-env.d.ts"],
 		rules: {
 			...lint.rules,
-			// 旧 typescript-eslint recommendedTypeChecked 相当のうち、共通設定にないもの
 			"typescript/consistent-type-imports": ["error", {prefer: "type-imports", fixStyle: "inline-type-imports"}],
 			"typescript/no-misused-promises": ["error", {checksVoidReturn: {attributes: false}}],
 			"typescript/no-unnecessary-type-assertion": "error",
@@ -43,7 +41,6 @@ const config: UserConfig = defineConfig({
 				},
 			},
 			{
-				// 型の付かない JS のモックのため、型情報に基づく any 検査の対象外とする
 				files: [".storybook/mocks/**/*.js"],
 				rules: {
 					"typescript/no-unsafe-assignment": "off",
@@ -53,7 +50,6 @@ const config: UserConfig = defineConfig({
 	},
 	fmt: {
 		...fmt,
-		// 旧 eslint-plugin-perfectionist の sort-imports 設定を引き継ぐ
 		sortImports: {
 			groups: ["builtin", "external", "internal", ["parent", "sibling", "index"], "type", "unknown"],
 			internalPattern: ["@/", "~/"],
@@ -61,10 +57,7 @@ const config: UserConfig = defineConfig({
 		},
 		ignorePatterns: [...fmt.ignorePatterns, ".next/", "storybook-static/", "coverage/", "next-env.d.ts"],
 	},
-	staged: {
-		"*.{ts,tsx,mjs,cjs}": ["vp lint --fix", "vp fmt"],
-		"*.{html,css,json,md,yml,yaml}": "vp fmt",
-	},
+	staged,
 })
 
 export default config

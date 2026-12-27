@@ -5,9 +5,7 @@ allowBuilds:
   core-js-pure: false
   msw: false
   unrs-resolver: false
-# vite-plus が同梱する vitest 等が引く vite の版を vite-plus 本体と揃えるため、vite は catalog へ override する。
-# vitest と @vitest/* は @storybook/addon-vitest の peer として直接必要なため残し、vite-plus の同梱版と同じ版に固定する。
-# vite-plus を上げるときは `vp --version` で同梱版を確認し、ここも合わせて更新する。
+# vitest と @vitest/* は @storybook/addon-vitest の peer。vite-plus を上げるときは `vp --version` の同梱版に揃える
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0
@@ -15,5 +13,6 @@ catalog:
   "@vitest/browser": 5.1.2
   "@vitest/browser-playwright": 5.1.2
   "@vitest/coverage-v8": 5.1.2
+# 間接依存の vite も vite-plus の版に揃える
 overrides:
   vite@*: "catalog:"

@@ -2,6 +2,7 @@ variable "vercel_api_token" {
   description = "Vercel API token. Provided via Terraform Cloud workspace variables."
   type        = string
   sensitive   = true
+  ephemeral   = true
 }
 
 variable "team_id" {
