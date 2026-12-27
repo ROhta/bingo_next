@@ -46,15 +46,20 @@ jobs:
       - name: Check version drift
         working-directory: ${{ github.workspace }}
         run: mise run check-versions
-      # Dependabot PR は pre-commit hook を通らないため、lint-staged は依存更新を
-      # 一切検証できない。ここで lint を実行しないと ESLint を壊す依存更新が
+        env:
+          # mise run は既定で mise.toml の全ツールを自動インストールする。この検証に不要な
+          # terraform / apm まで入れると、apm の attestation 検証が未認証の GitHub API 上限に
+          # 当たって落ちるため、自動インストールを止める。
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+      # Dependabot PR は pre-commit hook を通らないため、vp staged は依存更新を
+      # 一切検証できない。ここで vp check（整形・lint・型）を実行しないと lint を壊す依存更新が
       # 無検証で main に入る (#733 の TypeScript 7 更新が 2 週間気付かれなかった原因)。
       # Build-Check は ruleset の必須チェックなので、この job のステップとして追加する。
       # 別 job にすると非必須チェックになり auto-merge のフォールバックを止められない。
-      - name: Lint
-        run: pnpm lint
+      - name: Check
+        run: pnpm run check
       - name: Run Tests
-        run: pnpm test -- --run
+        run: pnpm test run
       - name: Build
         run: pnpm run build
         env:
