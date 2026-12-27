@@ -1,13 +1,14 @@
 name: Rerun Release Age Violation
 
-# Dependabot がロックファイルを再解決すると、公開 24h 未満の間接依存が入り
-# pnpm の minimumReleaseAge で CI が落ちる (cooldown は直接依存にしか効かない)。
-# ロックファイルは変えずに、公開から 24h 経過した時点で失敗したジョブと Vercel デプロイを再実行する
+# 公開 24h 未満の間接依存が入ると pnpm の minimumReleaseAge で CI が落ちる (cooldown は直接依存にしか効かない)。
+# 公開から 24h 経過した時点で、失敗したジョブと Vercel デプロイを再実行する
 on:
   schedule:
-    # GitHub は高負荷時に schedule を遅延・間引くため (毎時 1 回では数時間起動しないことがあった)、15 分ごとに起動する
+    # 毎時 1 回では、GitHub の間引きで数時間起動しないことがあった
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}
@@ -35,7 +36,6 @@ jobs:
             sha=$(gh pr view "$pr" --json headRefOid --jq .headRefOid)
             rerun=false
             for run in $(gh run list --commit "$sha" --status failure --json databaseId --jq '.[].databaseId'); do
-              # 違反したエントリの公開日時を抽出し、最も新しいものから 24h 経過していれば再実行する
               published=$(gh run view "$run" --log-failed 2>/dev/null \
                 | grep -oP 'was published at \K[^,]+(?=, within the minimumReleaseAge cutoff)' || true)
               [ -z "$published" ] && continue
@@ -49,7 +49,6 @@ jobs:
               fi
             done
             [ "$rerun" = true ] || continue
-            # Vercel は同じロックファイルで同じ理由により失敗しているため、Actions の再実行と同時に再デプロイする
             target=$(gh api "repos/$GH_REPO/commits/$sha/status" \
               --jq '.statuses[] | select(.context == "Vercel" and .state == "failure") | .target_url')
             [ -z "$target" ] && continue

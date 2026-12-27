@@ -5,6 +5,8 @@ on:
     branches:
       - main
 
+permissions: {}
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -18,12 +20,7 @@ jobs:
       pull-requests: read
       statuses: read
     steps:
-      # ルールセットの必須チェックはパス条件を付けられないため、
-      # このジョブを必須チェックにして iac/ 変更の有無で判定を切り替える。
-      # iac/ 変更なし: 即 pass (Dependabot PR 等が Terraform Cloud の
-      #   ステータス未報告で止まらないようにする)
-      # iac/ 変更あり: Terraform Cloud の speculative plan の
-      #   ステータスが返るまで待ち、その成否で判定する
+      # 必須チェックにはパス条件を付けられないため、iac/ の変更の有無をこのジョブで判定する
       - name: iac/ 変更時のみ Terraform Cloud の結果を待つ
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,7 +30,6 @@ jobs:
         run: |
           set -euo pipefail
 
-          # リネームで iac/ から移動した場合も検知できるよう previous_filename も含める
           changed=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
           if ! grep -q '^iac/' <<<"$changed"; then
             echo "iac/ の変更なし。Terraform Cloud の結果を待たずに pass します。"

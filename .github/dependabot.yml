@@ -14,10 +14,8 @@ updates:
       semver-major-days: 30
     labels:
       - "dependencies"
-    open-pull-requests-limit: 5
     pull-request-branch-name:
       separator: "_"
-    rebase-strategy: "auto"
     versioning-strategy: increase
     ignore:
       - dependency-name: "*"
@@ -48,7 +46,6 @@ updates:
     open-pull-requests-limit: 10
     pull-request-branch-name:
       separator: "_"
-    rebase-strategy: "auto"
     groups:
       terraform-all-dependencies:
         patterns:
@@ -72,7 +69,6 @@ updates:
     open-pull-requests-limit: 10
     pull-request-branch-name:
       separator: "_"
-    rebase-strategy: "auto"
     groups:
       github-all-dependencies:
         patterns:

@@ -6,10 +6,10 @@ on:
     branches:
       - main
 
-# デフォルトシェルでパイプエラーを有効化
+permissions: {}
+
 defaults:
   run:
-    shell: bash
     working-directory: "application"
 
 concurrency:
@@ -28,8 +28,7 @@ jobs:
   Build-Check:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    # pretest の playwright install --with-deps が毎回 apt を実行し、ミラーが遅いと
-    # 5 分を超えてキャンセルされるため (#761 / #767 で発生)、余裕を持たせる
+    # playwright install --with-deps の apt が遅いと 5 分を超えるため (#761 / #767)
     timeout-minutes: 10
     permissions:
       contents: read
@@ -39,25 +38,13 @@ jobs:
         with:
           working-directory: application
           cache-dependency-path: application/pnpm-lock.yaml
-      # mise.toml（SSoT）と 2 つの package.json の pnpm 版が乖離していないことを検証する。
-      # composite action ではなくこのワークフローに置く: composite action に入れると
-      # chromatic.yml からも走り、main への push でベースラインジョブまで赤くなるため。
-      # check-versions は package.json / application/package.json をリポジトリルート相対で
-      # 参照する。mise タスクは mise.toml のあるディレクトリで実行される仕様だが、
-      # 上の defaults.run.working-directory: "application" に紛れないよう明示する。
       - name: Check version drift
         working-directory: ${{ github.workspace }}
         run: mise run check-versions
         env:
-          # mise run は既定で mise.toml の全ツールを自動インストールする。この検証に不要な
-          # terraform / apm まで入れると、apm の attestation 検証が未認証の GitHub API 上限に
-          # 当たって落ちるため、自動インストールを止める。
+          # apm の導入が未認証の GitHub API 上限に当たって落ちるため、不要なツールを入れない
           MISE_TASK_RUN_AUTO_INSTALL: "false"
-      # Dependabot PR は pre-commit hook を通らないため、vp staged は依存更新を
-      # 一切検証できない。ここで vp check（整形・lint・型）を実行しないと lint を壊す依存更新が
-      # 無検証で main に入る (#733 の TypeScript 7 更新が 2 週間気付かれなかった原因)。
-      # Build-Check は ruleset の必須チェックなので、この job のステップとして追加する。
-      # 別 job にすると非必須チェックになり auto-merge のフォールバックを止められない。
+      # 別 job にすると必須チェックから外れ、lint を壊す Dependabot PR が自動マージされる
       - name: Check
         run: pnpm run check
       - name: Run Tests
