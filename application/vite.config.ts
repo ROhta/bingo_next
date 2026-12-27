@@ -1,4 +1,4 @@
-import {fmt, lint} from "@rohta/toolchain-config/vite"
+import {fmt, lint, staged} from "@rohta/toolchain-config/vite"
 import {defineConfig, type UserConfig} from "vite-plus"
 
 // Storybook はこのファイルを自動で読み込むため、テスト用プラグイン（storybookTest）をここへ置かないこと。
@@ -57,10 +57,7 @@ const config: UserConfig = defineConfig({
 		},
 		ignorePatterns: [...fmt.ignorePatterns, ".next/", "storybook-static/", "coverage/", "next-env.d.ts"],
 	},
-	staged: {
-		"*.{ts,tsx,mjs,cjs}": ["vp lint --fix", "vp fmt"],
-		"*.{html,css,json,md,yml,yaml}": "vp fmt",
-	},
+	staged,
 })
 
 export default config
