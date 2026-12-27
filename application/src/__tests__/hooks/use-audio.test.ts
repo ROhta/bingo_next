@@ -18,7 +18,7 @@ class AudioMock {
 
 describe("useAudio hook", () => {
 	// グローバルAudioをモック化
-	const originalAudio = global.Audio
+	const originalAudio = globalThis.Audio
 	let audioInstances: AudioMock[] = []
 
 	beforeEach(() => {
@@ -26,7 +26,7 @@ describe("useAudio hook", () => {
 		audioInstances = []
 
 		// AudioクラスをモックAudioで置き換え
-		global.Audio = vi.fn().mockImplementation((url: string) => {
+		globalThis.Audio = vi.fn().mockImplementation((url: string) => {
 			const instance = new AudioMock(url)
 			audioInstances.push(instance)
 			return instance
@@ -37,16 +37,16 @@ describe("useAudio hook", () => {
 
 	afterEach(() => {
 		// テスト後に元のAudioクラスを復元
-		global.Audio = originalAudio
+		globalThis.Audio = originalAudio
 	})
 
 	it("should initialize audio elements", () => {
 		renderHook(() => useAudio())
 
 		// 2つのAudioインスタンスが作成されたことを確認
-		expect(global.Audio).toHaveBeenCalledTimes(2)
-		expect(global.Audio).toHaveBeenCalledWith("/drumroll.mp3")
-		expect(global.Audio).toHaveBeenCalledWith("/cymbals.mp3")
+		expect(globalThis.Audio).toHaveBeenCalledTimes(2)
+		expect(globalThis.Audio).toHaveBeenCalledWith("/drumroll.mp3")
+		expect(globalThis.Audio).toHaveBeenCalledWith("/cymbals.mp3")
 	})
 
 	it("playDrumroll should play drumroll audio and set onended callback", () => {

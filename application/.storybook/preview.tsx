@@ -1,5 +1,3 @@
-import React from "react"
-
 import {medievalSharp} from "../src/app/fonts"
 import "../src/app/globals.css"
 
