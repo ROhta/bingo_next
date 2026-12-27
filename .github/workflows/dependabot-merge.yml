@@ -15,4 +15,4 @@ jobs:
     permissions:
       pull-requests: write
       contents: write
-    uses: ROhta/apm-config/.github/workflows/reusable-dependabot-merge.yml@81783b4a94bc70cb020abfa9a6b3037fc46c5550
+    uses: ROhta/apm-config/.github/workflows/reusable-dependabot-merge.yml@230cb15b4e3262a38d11835be7193e08b9db8224
