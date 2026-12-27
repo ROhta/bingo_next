@@ -1,6 +1,6 @@
 "use client"
 
-import {useEffect, useRef, useCallback} from "react"
+import {useEffect, useRef} from "react"
 
 type UseAudioReturn = {
 	playDrumroll: (onEnded: () => void) => void
@@ -8,51 +8,40 @@ type UseAudioReturn = {
 	playCymbals: () => void
 }
 
+const play = (audio: HTMLAudioElement): void => {
+	audio.currentTime = 0
+	audio.play().catch(console.error)
+}
+
 export const useAudio = (): UseAudioReturn => {
-	const drumrollRef = useRef<HTMLAudioElement | null>(null)
-	const cymbalsRef = useRef<HTMLAudioElement | null>(null)
+	const audioRef = useRef<{drumroll: HTMLAudioElement; cymbals: HTMLAudioElement}>(null)
 
 	useEffect(() => {
-		drumrollRef.current = new Audio("/drumroll.mp3")
-		cymbalsRef.current = new Audio("/cymbals.mp3")
-
+		const drumroll = new Audio("/drumroll.mp3")
+		const cymbals = new Audio("/cymbals.mp3")
+		audioRef.current = {drumroll, cymbals}
 		return () => {
-			if (drumrollRef.current) {
-				drumrollRef.current.pause()
-				drumrollRef.current = null
-			}
-			if (cymbalsRef.current) {
-				cymbalsRef.current.pause()
-				cymbalsRef.current = null
-			}
-		}
-	}, [])
-
-	const playDrumroll = useCallback((onEnded: () => void) => {
-		if (drumrollRef.current) {
-			drumrollRef.current.currentTime = 0
-			drumrollRef.current.onended = onEnded
-			drumrollRef.current.play().catch(console.error)
-		}
-	}, [])
-
-	const stopDrumroll = useCallback(() => {
-		if (drumrollRef.current) {
-			drumrollRef.current.pause()
-			drumrollRef.current.currentTime = 0
-		}
-	}, [])
-
-	const playCymbals = useCallback(() => {
-		if (cymbalsRef.current) {
-			cymbalsRef.current.currentTime = 0
-			cymbalsRef.current.play().catch(console.error)
+			drumroll.pause()
+			cymbals.pause()
+			audioRef.current = null
 		}
 	}, [])
 
 	return {
-		playDrumroll,
-		stopDrumroll,
-		playCymbals,
+		playDrumroll: onEnded => {
+			if (!audioRef.current) return
+			const {drumroll} = audioRef.current
+			drumroll.onended = onEnded
+			play(drumroll)
+		},
+		stopDrumroll: () => {
+			if (!audioRef.current) return
+			const {drumroll} = audioRef.current
+			drumroll.pause()
+			drumroll.currentTime = 0
+		},
+		playCymbals: () => {
+			if (audioRef.current) play(audioRef.current.cymbals)
+		},
 	}
 }
