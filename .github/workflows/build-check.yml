@@ -46,6 +46,11 @@ jobs:
       - name: Check version drift
         working-directory: ${{ github.workspace }}
         run: mise run check-versions
+        env:
+          # mise run は既定で mise.toml の全ツールを自動インストールする。この検証に不要な
+          # terraform / apm まで入れると、apm の attestation 検証が未認証の GitHub API 上限に
+          # 当たって落ちるため、自動インストールを止める。
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
       # Dependabot PR は pre-commit hook を通らないため、vp staged は依存更新を
       # 一切検証できない。ここで vp check（整形・lint・型）を実行しないと lint を壊す依存更新が
       # 無検証で main に入る (#733 の TypeScript 7 更新が 2 週間気付かれなかった原因)。
