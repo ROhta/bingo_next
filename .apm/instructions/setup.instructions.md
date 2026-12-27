@@ -23,7 +23,7 @@ applyTo: "**/{mise.toml,package.json,pnpm-workspace.yaml,pnpm-lock.yaml,tsconfig
 - Lint・整形・型チェック (Vite+)
   - Lint は Oxlint (`pnpm lint`)、整形は Oxfmt (`pnpm format`)、型チェック込みの総合確認は `pnpm check`。設定は `application/vite.config.ts` に集約する
   - git commit 時は `application/.vite-hooks/pre-commit` の `vp staged` が発火する (`prepare` の `vp config` で有効化)
-  - husky を使っていた既存のクローンでは旧フックの設定が残るため、`application/` で `rm -rf .husky && pnpm exec vp hooks enable` を一度実行する
+  - husky を使っていた既存のクローンでは旧フックの設定が残るため、`application/` で `git config --unset core.hooksPath && pnpm exec vp hooks enable` を一度実行する
 
 ## iac (Terraform)
 
