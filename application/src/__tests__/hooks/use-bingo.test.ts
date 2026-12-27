@@ -25,9 +25,9 @@ describe("useBingo", () => {
 		// window.confirmのモック
 		vi.spyOn(window, "confirm").mockImplementation(() => true)
 		// setIntervalのモック
-		vi.spyOn(global, "setInterval").mockImplementation(() => 123 as unknown as NodeJS.Timeout)
+		vi.spyOn(globalThis, "setInterval").mockImplementation(() => 123 as unknown as NodeJS.Timeout)
 		// clearIntervalのモック
-		vi.spyOn(global, "clearInterval").mockImplementation(vi.fn())
+		vi.spyOn(globalThis, "clearInterval").mockImplementation(vi.fn())
 	})
 
 	// テスト後に実行

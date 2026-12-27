@@ -1,11 +1,8 @@
 import path from "node:path"
-import {fileURLToPath} from "node:url"
 
 import {storybookTest} from "@storybook/addon-vitest/vitest-plugin"
 import {playwright} from "vite-plus/test/browser-playwright"
 import {defineConfig, type Plugin, type ViteUserConfigExport} from "vite-plus/test/config"
-
-const dirname = typeof __dirname !== "undefined" ? __dirname : path.dirname(fileURLToPath(import.meta.url))
 
 // Vite plugin to resolve `sb-original/*` virtual modules emitted by Storybook's Next.js preset.
 // `next/font/*` は resolve.alias で `.storybook/mocks/next-font.js` に解決されるため、ここでは扱わない。
@@ -20,26 +17,28 @@ const storybookOriginalPlugin = (): Plugin => ({
 	load(id) {
 		if (id.startsWith("\0sb-original/")) {
 			const moduleName = id.slice(1).replace("sb-original/", "")
-			return `export const ${moduleName.replace(/-/g, "_")} = {}; export default {};`
+			return `export const ${moduleName.replaceAll("-", "_")} = {}; export default {};`
 		}
 		return null
 	},
 })
 
 // More info at: https://storybook.js.org/docs/writing-tests/test-addon
-const config: ViteUserConfigExport = defineConfig(
-	storybookTest({
-		configDir: path.join(dirname, ".storybook"),
+const config: ViteUserConfigExport = defineConfig(async () => {
+	const storybookPlugins = await storybookTest({
+		configDir: path.join(import.meta.dirname, ".storybook"),
 		tags: {
 			exclude: ["skip"],
 		},
-	}).then(plugins => ({
-		plugins: [...plugins, storybookOriginalPlugin()],
+	})
+
+	return {
+		plugins: [...storybookPlugins, storybookOriginalPlugin()],
 		resolve: {
 			alias: {
-				"@": path.resolve(dirname, "./src"),
-				"next/font/google": path.resolve(dirname, ".storybook/mocks/next-font.js"),
-				"next/font/local": path.resolve(dirname, ".storybook/mocks/next-font.js"),
+				"@": path.resolve(import.meta.dirname, "./src"),
+				"next/font/google": path.resolve(import.meta.dirname, ".storybook/mocks/next-font.js"),
+				"next/font/local": path.resolve(import.meta.dirname, ".storybook/mocks/next-font.js"),
 			},
 		},
 		define: {
@@ -67,7 +66,7 @@ const config: ViteUserConfigExport = defineConfig(
 				provider: playwright(),
 			},
 		},
-	})),
-)
+	}
+})
 
 export default config
