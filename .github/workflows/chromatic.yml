@@ -34,7 +34,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: ./.github/actions/setup-node-pnpm
+      - uses: ROhta/apm-config/.github/actions/setup-node-pnpm@d9acfd6e44e473b4a84aab1bd569592bec21fe6b
+        with:
+          working-directory: application
+          cache-dependency-path: application/pnpm-lock.yaml
       - uses: chromaui/action@0d3e4f43ea1ef503ce91c195428961bf55e57300 # v19.0.0
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
