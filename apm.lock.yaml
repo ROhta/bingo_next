@@ -1,5 +1,5 @@
 lockfile_version: '4'
-generated_at: '2026-12-27T03:38:44.998168+00:00'
+generated_at: '2026-12-27T05:15:23.329440+00:00'
 apm_version: 1.0.2
 manifest_targets:
 - claude
@@ -569,7 +569,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:ce5e7a73a365acc37dc6942a10ed4c4c02536448407bab87ac5d5b43a50def32
+  content_hash: sha256:f96fcf5af3da2f40ef732f9b0577478feaab970b488c2db624da322f6e9dfa83
 - kind: project-relative
   target: claude
   value: .claude/skills/brainstorming
@@ -2648,7 +2648,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:604067ad240eaed81af4749a010ff5d3e3cfc8aa3b66b8c913c781e46632e7b3
+  content_hash: sha256:ecf4c5df32025e3a3236f4bd7b95b43548b00ca257841473edfe4571b636a546
 - kind: uri
   target: mcp
   value: bingo-next-storybook
@@ -2695,5 +2695,5 @@ local_deployed_files:
 - .claude/rules/setup.md
 - .github/instructions/setup.instructions.md
 local_deployed_file_hashes:
-  .claude/rules/setup.md: sha256:ce5e7a73a365acc37dc6942a10ed4c4c02536448407bab87ac5d5b43a50def32
-  .github/instructions/setup.instructions.md: sha256:604067ad240eaed81af4749a010ff5d3e3cfc8aa3b66b8c913c781e46632e7b3
+  .claude/rules/setup.md: sha256:f96fcf5af3da2f40ef732f9b0577478feaab970b488c2db624da322f6e9dfa83
+  .github/instructions/setup.instructions.md: sha256:ecf4c5df32025e3a3236f4bd7b95b43548b00ca257841473edfe4571b636a546
