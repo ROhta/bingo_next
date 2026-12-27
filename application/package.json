@@ -29,7 +29,7 @@
 		"check": "vp check",
 		"format": "vp fmt ."
 	},
-	"packageManager": "pnpm@11.28.10",
+	"packageManager": "pnpm@12.31.0",
 	"dependencies": {
 		"@radix-ui/react-slot": "^1.5.5",
 		"@vercel/analytics": "^2.0.1",

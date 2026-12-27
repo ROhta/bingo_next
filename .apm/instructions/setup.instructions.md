@@ -16,7 +16,7 @@ applyTo: "**/{mise.toml,package.json,pnpm-workspace.yaml,pnpm-lock.yaml,tsconfig
 - アプリケーションのインストールと起動 (`application/` で実行)
   - `pnpm i --frozen-lockfile`
   - `pnpm run dev`
-- husky を使っていた既存のクローンでは旧フックの設定が残るため、`application/` で `rm -rf .husky && pnpm exec vp hooks enable` を一度実行する
+- husky を使っていた既存のクローンでは旧フックの設定が残るため、`application/` で `git config --unset core.hooksPath && pnpm exec vp hooks enable` を一度実行する
 
 ## iac (Terraform)
 

@@ -1,7 +1,7 @@
 [tools]
 node = "26.15.1"
-pnpm = "11.28.10"
-terraform = "1.15.8"
+pnpm = "12.31.0"
+terraform = "1.17.3"
 "github:microsoft/apm" = "1.0.2"
 
 [settings]
