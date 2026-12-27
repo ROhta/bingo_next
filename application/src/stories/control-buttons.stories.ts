@@ -7,7 +7,6 @@ import type {Meta, StoryObj} from "@storybook/nextjs-vite"
 const meta: Meta<typeof ControlButtons> = {
 	title: "Component/Control Buttons",
 	component: ControlButtons,
-	tags: ["autodocs"],
 	parameters: {
 		layout: "fullscreen",
 	},
@@ -16,7 +15,7 @@ const meta: Meta<typeof ControlButtons> = {
 		onStart: fn(),
 		onReset: fn(),
 	},
-} satisfies Meta<typeof ControlButtons>
+}
 
 export default meta
 type Story = StoryObj<typeof meta>

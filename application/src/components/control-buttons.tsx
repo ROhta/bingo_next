@@ -1,6 +1,6 @@
 import {Button} from "@/components/ui/button"
 
-import type React from "react"
+import type {JSX} from "react"
 
 interface ControlButtonsProps {
 	isRunning: boolean
@@ -8,15 +8,13 @@ interface ControlButtonsProps {
 	onReset: () => void
 }
 
-export const ControlButtons = ({isRunning, onStart, onReset}: ControlButtonsProps): React.JSX.Element => {
-	return (
-		<div className="flex gap-0">
-			<Button onClick={onStart} className="bg-slate-700 px-20 py-10 rounded-xl text-3xl">
-				{isRunning ? "STOP" : "START"}
-			</Button>
-			<Button onClick={onReset} className="bg-slate-700 px-12 py-10 rounded-xl text-3xl">
-				RESET
-			</Button>
-		</div>
-	)
-}
+export const ControlButtons = ({isRunning, onStart, onReset}: ControlButtonsProps): JSX.Element => (
+	<div className="flex gap-0">
+		<Button onClick={onStart} className="bg-slate-700 px-20 py-10 rounded-xl text-3xl">
+			{isRunning ? "STOP" : "START"}
+		</Button>
+		<Button onClick={onReset} className="bg-slate-700 px-12 py-10 rounded-xl text-3xl">
+			RESET
+		</Button>
+	</div>
+)

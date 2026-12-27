@@ -4,26 +4,19 @@ import {storybookTest} from "@storybook/addon-vitest/vitest-plugin"
 import {playwright} from "vite-plus/test/browser-playwright"
 import {defineConfig, type Plugin, type ViteUserConfigExport} from "vite-plus/test/config"
 
-// Vite plugin to resolve `sb-original/*` virtual modules emitted by Storybook's Next.js preset.
-// `next/font/*` は resolve.alias で `.storybook/mocks/next-font.js` に解決されるため、ここでは扱わない。
+// Storybook の Next.js プリセットが出す仮想モジュール `sb-original/*` を解決する
 const storybookOriginalPlugin = (): Plugin => ({
 	name: "storybook-original-resolver",
 	resolveId(id) {
-		if (id.startsWith("sb-original/")) {
-			return `\0${id}`
-		}
-		return null
+		return id.startsWith("sb-original/") ? `\0${id}` : null
 	},
 	load(id) {
-		if (id.startsWith("\0sb-original/")) {
-			const moduleName = id.slice(1).replace("sb-original/", "")
-			return `export const ${moduleName.replaceAll("-", "_")} = {}; export default {};`
-		}
-		return null
+		if (!id.startsWith("\0sb-original/")) return null
+		const moduleName = id.replace("\0sb-original/", "").replaceAll("-", "_")
+		return `export const ${moduleName} = {}; export default {};`
 	},
 })
 
-// More info at: https://storybook.js.org/docs/writing-tests/test-addon
 const config: ViteUserConfigExport = defineConfig(async () => {
 	const storybookPlugins = await storybookTest({
 		configDir: path.join(import.meta.dirname, ".storybook"),
@@ -38,7 +31,6 @@ const config: ViteUserConfigExport = defineConfig(async () => {
 			alias: {
 				"@": path.resolve(import.meta.dirname, "./src"),
 				"next/font/google": path.resolve(import.meta.dirname, ".storybook/mocks/next-font.js"),
-				"next/font/local": path.resolve(import.meta.dirname, ".storybook/mocks/next-font.js"),
 			},
 		},
 		define: {
