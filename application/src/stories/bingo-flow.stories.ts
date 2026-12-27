@@ -55,7 +55,7 @@ export const Reset: Story = {
 		const hitNumbers = within(canvas.getByRole("heading", {name: "Hit Numbers"}).parentElement ?? canvasElement)
 
 		// 退避と復元のためにプロパティ値をそのまま保持するだけで呼び出さないため、this 束縛は不要。
-		// eslint-disable-next-line @typescript-eslint/unbound-method
+		// oxlint-disable-next-line typescript/unbound-method
 		const originalConfirm = window.confirm
 		window.confirm = () => true
 		try {

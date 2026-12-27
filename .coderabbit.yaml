@@ -49,7 +49,7 @@ reviews:
         - シークレットの露出やスクリプトインジェクションのリスクがないか確認する。
   tools:
     eslint:
-      enabled: true
+      enabled: false # Vite+（Oxlint）へ移行済み。eslint.config.mjs は存在しない
     actionlint:
       enabled: true
     gitleaks:

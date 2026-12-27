@@ -20,7 +20,6 @@
 		"forceConsistentCasingInFileNames": true,
 		"useDefineForClassFields": true,
 		"moduleDetection": "force",
-		"ignoreDeprecations": "6.0",
 		"jsx": "preserve",
 		"incremental": true,
 		"sourceMap": true,
