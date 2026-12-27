@@ -54,28 +54,23 @@ export const Reset: Story = {
 		const canvas = within(canvasElement)
 		const hitNumbers = within(canvas.getByRole("heading", {name: "Hit Numbers"}).parentElement ?? canvasElement)
 
-		// 退避と復元のためにプロパティ値をそのまま保持するだけで呼び出さないため、this 束縛は不要。
-		// oxlint-disable-next-line typescript/unbound-method
-		const originalConfirm = window.confirm
-		window.confirm = () => true
-		try {
-			// 事前準備: 2 回抽選して Hit Numbers に行を作る。
-			await userEvent.click(canvas.getByRole("button", {name: "START"}))
-			await userEvent.click(await canvas.findByRole("button", {name: "STOP"}))
-			await userEvent.click(await canvas.findByRole("button", {name: "START"}))
-			await userEvent.click(await canvas.findByRole("button", {name: "STOP"}))
-			await waitFor(async () => {
-				await expect(hitNumbers.queryAllByText(/^\d{2}$/).length).toBeGreaterThan(0)
-			})
+		// using により play を抜けるとき（失敗時も含む）に元の confirm へ戻る。
+		using confirmSpy = spyOn(window, "confirm").mockReturnValue(true)
+		// 事前準備: 2 回抽選して Hit Numbers に行を作る。
+		await userEvent.click(canvas.getByRole("button", {name: "START"}))
+		await userEvent.click(await canvas.findByRole("button", {name: "STOP"}))
+		await userEvent.click(await canvas.findByRole("button", {name: "START"}))
+		await userEvent.click(await canvas.findByRole("button", {name: "STOP"}))
+		await waitFor(async () => {
+			await expect(hitNumbers.queryAllByText(/^\d{2}$/).length).toBeGreaterThan(0)
+		})
 
-			// RESET を押す → confirm(OK) で全行がクリアされる。
-			await userEvent.click(canvas.getByRole("button", {name: "RESET"}))
-			await waitFor(async () => {
-				await expect(hitNumbers.queryAllByText(/^\d{2}$/)).toHaveLength(0)
-			})
-		} finally {
-			window.confirm = originalConfirm
-		}
+		// RESET を押す → confirm(OK) で全行がクリアされる。
+		await userEvent.click(canvas.getByRole("button", {name: "RESET"}))
+		await expect(confirmSpy).toHaveBeenCalledOnce()
+		await waitFor(async () => {
+			await expect(hitNumbers.queryAllByText(/^\d{2}$/)).toHaveLength(0)
+		})
 	},
 }
 
@@ -88,26 +83,22 @@ export const AutoDraw: Story = {
 		const hitNumbers = within(canvas.getByRole("heading", {name: "Hit Numbers"}).parentElement ?? canvasElement)
 		await expect(hitNumbers.queryAllByText(/^\d{2}$/)).toHaveLength(0)
 
-		const playSpy = spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+		using _playSpy = spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
 			// startRotation 内で setInterval 代入が終わってから ended を発火させたいので非同期にする。
 			setTimeout(() => {
 				this.dispatchEvent(new Event("ended"))
 			}, 100)
 			return Promise.resolve()
 		})
-		try {
-			// START を押す → 回転開始。STOP は押さない。
-			await userEvent.click(canvas.getByRole("button", {name: "START"}))
-			await canvas.findByRole("button", {name: "STOP"})
+		// START を押す → 回転開始。STOP は押さない。
+		await userEvent.click(canvas.getByRole("button", {name: "START"}))
+		await canvas.findByRole("button", {name: "STOP"})
 
-			// ドラムロールが鳴り終わると自動的に数字が 1 つ確定し、Hit Numbers に追加される。
-			await waitFor(async () => {
-				await expect(hitNumbers.queryAllByText(/^\d{2}$/).length).toBeGreaterThan(0)
-			})
-			// 自動確定後はラベルが START に戻る。
-			await canvas.findByRole("button", {name: "START"})
-		} finally {
-			playSpy.mockRestore()
-		}
+		// ドラムロールが鳴り終わると自動的に数字が 1 つ確定し、Hit Numbers に追加される。
+		await waitFor(async () => {
+			await expect(hitNumbers.queryAllByText(/^\d{2}$/).length).toBeGreaterThan(0)
+		})
+		// 自動確定後はラベルが START に戻る。
+		await canvas.findByRole("button", {name: "START"})
 	},
 }
