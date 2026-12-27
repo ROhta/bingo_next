@@ -24,8 +24,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+      - uses: ROhta/apm-config/.github/actions/dependency-review@d9acfd6e44e473b4a84aab1bd569592bec21fe6b
   Build-Check:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
@@ -36,7 +35,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-node-pnpm
+      - uses: ROhta/apm-config/.github/actions/setup-node-pnpm@d9acfd6e44e473b4a84aab1bd569592bec21fe6b
+        with:
+          working-directory: application
+          cache-dependency-path: application/pnpm-lock.yaml
       # mise.toml（SSoT）と 2 つの package.json の pnpm 版が乖離していないことを検証する。
       # composite action ではなくこのワークフローに置く: composite action に入れると
       # chromatic.yml からも走り、main への push でベースラインジョブまで赤くなるため。

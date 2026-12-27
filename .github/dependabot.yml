@@ -61,9 +61,7 @@ updates:
       timezone: "Asia/Tokyo"
     cooldown:
       default-days: 10
-    directories:
-      - "/"
-      - "/.github/actions/*"
+    directory: "/"
     ignore:
       - dependency-name: "*"
         update-types:
