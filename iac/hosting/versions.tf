@@ -3,8 +3,9 @@ terraform {
 
   required_providers {
     vercel = {
-      source  = "vercel/vercel"
-      version = "~> 5.5"
+      source = "vercel/vercel"
+      # node_version に 26.x を指定できるのは 5.25.0 以降。
+      version = "~> 5.25"
     }
     time = {
       source  = "hashicorp/time"
